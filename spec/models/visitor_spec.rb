@@ -67,15 +67,42 @@ RSpec.describe Visitor, type: :model do
     end
   end
 
-  describe "#rank" do
-    it "returns the highest rank whose threshold the visitor's stamp count meets" do
-      bronze = create(:rank, min_stamps: 0)
-      silver = create(:rank, min_stamps: 5)
-      visitor = create(:visitor)
-      create_list(:stamp, 5, visitor: visitor)
+  describe "season ranking" do
+    let(:season) { create(:season, starts_on: Date.new(2026, 1, 1), ends_on: Date.new(2026, 3, 31)) }
+    let(:visitor) { create(:visitor) }
 
-      expect(visitor.rank).to eq(silver)
-      expect(visitor.rank).not_to eq(bronze)
+    def stamp_on(date)
+      create(:stamp, visitor: visitor, event: create(:event, held_on: date))
+    end
+
+    it "counts only stamps whose event falls inside the season (inclusive)" do
+      stamp_on(Date.new(2026, 1, 1))
+      stamp_on(Date.new(2026, 3, 31))
+      stamp_on(Date.new(2025, 12, 31))
+      stamp_on(Date.new(2026, 4, 1))
+
+      expect(visitor.stamp_count_in(season)).to eq(2)
+    end
+
+    it "returns the highest rank of the season that the count meets" do
+      starter = create(:rank, season: season, min_stamps: 2)
+      regular = create(:rank, season: season, min_stamps: 6)
+      create(:rank, season: create(:season, starts_on: Date.new(2026, 4, 1), ends_on: Date.new(2026, 6, 30)), min_stamps: 1)
+      2.times { |i| stamp_on(Date.new(2026, 1, 1) + i) }
+
+      expect(visitor.rank_in(season)).to eq(starter)
+      4.times { |i| stamp_on(Date.new(2026, 2, 1) + i) }
+      expect(visitor.rank_in(season)).to eq(regular)
+    end
+  end
+
+  describe "#rank" do
+    it "uses the current season and is nil when no season is in progress" do
+      expect(create(:visitor).rank).to be_nil
+
+      season = create(:season)
+      rank = create(:rank, season: season, min_stamps: 0)
+      expect(create(:visitor).rank).to eq(rank)
     end
   end
 

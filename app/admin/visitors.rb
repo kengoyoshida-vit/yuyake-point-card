@@ -26,7 +26,7 @@ ActiveAdmin.register Visitor do
     column :card_number
     column :line_user_id
     column("区分") { |visitor| Visitor::CATEGORY_LABELS[visitor.category] }
-    column("スタンプ数") { |visitor| visitor.stamps.size }
+    column("スタンプ数(現シーズン)") { |visitor| (season = Season.current) ? visitor.stamp_count_in(season) : 0 }
     column("ランク") { |visitor| visitor.rank&.name }
     column :created_at
     actions
@@ -53,10 +53,19 @@ ActiveAdmin.register Visitor do
       row("性別") { Visitor::GENDER_LABELS[resource.gender] || "-" }
       row("年齢") { Visitor::AGE_BAND_LABELS[resource.age_band] || "-" }
       row("居住") { Visitor::RESIDENT_LABELS[resource.resident] || "-" }
-      row("ランク") { resource.rank&.name || "-" }
-      row("スタンプ数") { resource.stamps.size }
+      row("ランク(現シーズン)") { resource.rank&.name || "-" }
+      row("スタンプ数(累計)") { resource.stamps.size }
       row :created_at
       row :updated_at
+    end
+
+    panel "シーズン別の成績" do
+      table_for Season.ordered.reverse_order do
+        column("シーズン") { |season| season.name }
+        column("期間") { |season| "#{season.starts_on} 〜 #{season.ends_on}" }
+        column("スタンプ数") { |season| resource.stamp_count_in(season) }
+        column("ランク") { |season| resource.rank_in(season)&.name || "-" }
+      end
     end
 
     panel "スタンプを手動付与" do

@@ -7,8 +7,13 @@ module Liff
 
     def show
       @stamps = current_visitor.stamps.includes(:event).order(checked_in_at: :desc)
-      @rank = current_visitor.rank
-      @next_rank = Rank.ordered.where("min_stamps > ?", @stamps.size).first
+      @season = Season.current
+      @season_stamp_count = @season ? current_visitor.stamp_count_in(@season) : 0
+      @rank = @season && current_visitor.rank_in(@season)
+      @next_rank = @season&.ranks&.ordered&.where("min_stamps > ?", @season_stamp_count)&.first
+      @past_seasons = Season.past.map do |season|
+        { season: season, stamp_count: current_visitor.stamp_count_in(season), rank: current_visitor.rank_in(season) }
+      end
       @sunset_info = fetch_sunset_info
       @show_profile_dialog = current_visitor.needs_profile_prompt?
     end

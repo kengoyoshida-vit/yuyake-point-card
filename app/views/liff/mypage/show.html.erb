@@ -16,7 +16,7 @@
     data-sunset-theme-dusk-at-value="<%= @sunset_info.dusk_at.iso8601 %>"
   <% end %>
 >
-  <p class="text-sm text-slate-500">現在のランク</p>
+  <p class="text-sm text-slate-500">現在のランク<%= "(#{@season.name})" if @season %></p>
   <p class="text-2xl font-bold text-slate-900"><%= @rank&.name || "ランクなし" %></p>
   <% if @rank&.benefit_description.present? %>
     <p class="mt-1 text-sm text-slate-600"><%= @rank.benefit_description %></p>
@@ -24,24 +24,36 @@
 
   <div class="mt-4 flex items-center gap-2">
     <div class="flex flex-wrap gap-1">
-      <% [@stamps.size, 10].min.times do %>
+      <% [@season_stamp_count, 10].min.times do %>
         <span class="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full border border-amber-400">
           <%= image_tag "stamp-badge.png", class: "h-full w-full object-cover", alt: "" %>
         </span>
       <% end %>
-      <% if @stamps.size > 10 %>
-        <span class="flex h-6 items-center px-1 text-xs font-semibold text-amber-700">+<%= @stamps.size - 10 %></span>
+      <% if @season_stamp_count > 10 %>
+        <span class="flex h-6 items-center px-1 text-xs font-semibold text-amber-700">+<%= @season_stamp_count - 10 %></span>
       <% end %>
     </div>
   </div>
-  <p class="mt-2 text-sm text-slate-500">スタンプ数: <%= @stamps.size %></p>
+  <p class="mt-2 text-sm text-slate-500">スタンプ数: <%= @season_stamp_count %></p>
 
   <% if @next_rank %>
     <p class="mt-1 text-xs text-amber-700">
-      次のランク「<%= @next_rank.name %>」まであと<%= @next_rank.min_stamps - @stamps.size %>個
+      次のランク「<%= @next_rank.name %>」まであと<%= @next_rank.min_stamps - @season_stamp_count %>個
     </p>
   <% end %>
 </div>
+
+<% if @past_seasons.any? %>
+  <h2 class="mt-6 text-sm font-semibold text-slate-700">過去のシーズン</h2>
+  <ul class="mt-2 divide-y divide-slate-200 rounded-lg bg-white shadow">
+    <% @past_seasons.each do |past| %>
+      <li class="flex items-center justify-between px-4 py-3 text-sm text-slate-700">
+        <span><%= past[:season].name %></span>
+        <span><%= past[:rank]&.name || "ランクなし" %>(<%= past[:stamp_count] %>個)</span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
 
 <h2 class="mt-6 text-sm font-semibold text-slate-700">来場履歴</h2>
 <ul class="mt-2 divide-y divide-slate-200 rounded-lg bg-white shadow">

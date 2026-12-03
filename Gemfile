@@ -48,6 +48,8 @@ gem "image_processing", "~> 1.2"
 gem "activeadmin"
 # Authentication for AdminUser (used by ActiveAdmin)
 gem "devise"
+gem "devise-i18n"
+gem "rails-i18n"
 # HTTP client used to verify LINE ID tokens against LINE's verify endpoint
 gem "faraday"
 

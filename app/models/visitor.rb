@@ -31,8 +31,18 @@ class Visitor < ApplicationRecord
   before_validation :assign_card_number, on: :create, if: -> { card_number.blank? && line_user_id.blank? }
   before_validation :normalize_company_name
 
+  def stamp_count_in(season)
+    season.stamps_for(self).count
+  end
+
+  def rank_in(season)
+    season.ranks.for_stamp_count(stamp_count_in(season))
+  end
+
+  # Rank for the season in progress; nil when no season covers today.
   def rank
-    Rank.for_stamp_count(stamps.count)
+    season = Season.current
+    season && rank_in(season)
   end
 
   # The first-login profile dialog is shown once, to LINE-linked visitors only.
