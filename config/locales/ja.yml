@@ -1,0 +1,64 @@
+ja:
+  activerecord:
+    models:
+      admin_user: 管理者
+      active_admin/comment: コメント
+      event: イベント
+      rank: ランク
+      season: シーズン
+      stamp: スタンプ
+      visitor: 来場者
+    attributes:
+      admin_user:
+        email: メールアドレス
+        password: パスワード
+        password_confirmation: パスワード(確認)
+        remember_me: ログインしたままにする
+        created_at: 作成日時
+        updated_at: 更新日時
+      event:
+        title: タイトル
+        held_on: 開催日
+        venue: 会場
+        status: ステータス
+        venue_lat: 会場の緯度
+        venue_lng: 会場の経度
+        allowed_radius_meters: 許容半径(メートル)
+        created_at: 作成日時
+        updated_at: 更新日時
+      rank:
+        season: シーズン
+        name: 名前
+        min_stamps: 必要スタンプ数
+        benefit_description: 特典
+        position: 並び順
+        created_at: 作成日時
+        updated_at: 更新日時
+      season:
+        name: 名前
+        starts_on: 開始日
+        ends_on: 終了日
+        created_at: 作成日時
+        updated_at: 更新日時
+      stamp:
+        visitor: 来場者
+        event: イベント
+        checked_in_at: チェックイン日時
+        source: 付与経路
+        granted_by: 付与した管理者
+        checkin_lat: チェックイン緯度
+        checkin_lng: チェックイン経度
+        created_at: 作成日時
+        updated_at: 更新日時
+      visitor:
+        display_name: 表示名
+        card_number: カード番号
+        line_user_id: LINE ユーザーID
+        category: 区分
+        company_name: 社名・団体名
+        gender: 性別
+        age_band: 年齢
+        resident: 居住
+        avatar_url: アイコンURL
+        created_at: 作成日時
+        updated_at: 更新日時

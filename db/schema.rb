@@ -58,8 +58,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_07_014219) do
     t.integer "min_stamps", null: false
     t.string "name", null: false
     t.integer "position", default: 0, null: false
+    t.bigint "season_id", null: false
     t.datetime "updated_at", null: false
-    t.index ["min_stamps"], name: "index_ranks_on_min_stamps", unique: true
+    t.index ["season_id", "min_stamps"], name: "index_ranks_on_season_id_and_min_stamps", unique: true
+    t.index ["season_id"], name: "index_ranks_on_season_id"
+  end
+
+  create_table "seasons", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.date "ends_on", null: false
+    t.string "name", null: false
+    t.date "starts_on", null: false
+    t.datetime "updated_at", null: false
+    t.index ["starts_on"], name: "index_seasons_on_starts_on"
   end
 
   create_table "stamps", force: :cascade do |t|
@@ -96,6 +107,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_07_014219) do
     t.check_constraint "line_user_id IS NOT NULL OR card_number IS NOT NULL", name: "visitors_line_user_id_or_card_number_check"
   end
 
+  add_foreign_key "ranks", "seasons"
   add_foreign_key "stamps", "admin_users", column: "granted_by_admin_user_id"
   add_foreign_key "stamps", "events"
   add_foreign_key "stamps", "visitors"

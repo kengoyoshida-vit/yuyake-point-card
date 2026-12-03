@@ -34,6 +34,9 @@ module YuyakeApp
     # in config/environments, which are processed later.
     #
     config.time_zone = "Tokyo"
+    config.i18n.default_locale = :ja
+    # Fall back to English for any string a gem has no Japanese translation for.
+    config.i18n.fallbacks = [ :en ]
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.

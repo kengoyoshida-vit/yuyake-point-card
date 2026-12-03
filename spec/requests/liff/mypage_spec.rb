@@ -37,6 +37,38 @@ RSpec.describe "Liff mypage", type: :request do
       expect(response.body).not_to include('data-controller="sunset-theme"')
     end
 
+    context "seasons" do
+      before do
+        allow(SunsetInfoFetcher).to receive(:new).and_return(
+          instance_double(SunsetInfoFetcher, call: SunsetInfoFetcher::Result.new(success?: false, error: "fetch_error")),
+        )
+      end
+
+      it "shows the current season's rank and the final rank of past seasons" do
+        visitor = create(:visitor)
+        past = create(:season, name: "昨年の春", starts_on: 1.year.ago.to_date - 10, ends_on: 1.year.ago.to_date)
+        create(:rank, season: past, name: "過去の常連", min_stamps: 1)
+        create(:stamp, visitor: visitor, event: create(:event, held_on: past.starts_on))
+        current = create(:season, name: "今シーズン", starts_on: Date.current - 5, ends_on: Date.current + 5)
+        create(:rank, season: current, name: "駆け出し", min_stamps: 1)
+        create(:stamp, visitor: visitor, event: create(:event, held_on: Date.current))
+        login_as(visitor)
+
+        get liff_mypage_path
+
+        expect(response.body).to include("駆け出し", "今シーズン", "昨年の春", "過去の常連")
+      end
+
+      it "renders without a current season" do
+        login_as(create(:visitor))
+
+        get liff_mypage_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("ランクなし")
+      end
+    end
+
     context "profile dialog" do
       before do
         allow(SunsetInfoFetcher).to receive(:new).and_return(
