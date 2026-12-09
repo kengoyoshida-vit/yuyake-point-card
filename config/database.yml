@@ -88,7 +88,10 @@ production:
   primary: &primary_production
     <<: *default
     database: yuyake_app_production
-    username: yuyake_app
+    # RDS endpoint etc. When DB_HOST is unset, libpq falls back to the local socket.
+    host: <%= ENV["DB_HOST"] %>
+    port: <%= ENV.fetch("DB_PORT", 5432) %>
+    username: <%= ENV.fetch("DB_USERNAME", "yuyake_app") %>
     password: <%= ENV["YUYAKE_APP_DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production
