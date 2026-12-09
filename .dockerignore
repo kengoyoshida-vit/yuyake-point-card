@@ -46,6 +46,10 @@
 # Ignore development files
 /.devcontainer
 
+# Ignore infrastructure code and local-only docs (not needed in the image).
+/infra/
+/local_docs/
+
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*

@@ -1,0 +1,8 @@
+# Terraform working files. State and variable files can contain secrets.
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!*.tfvars.example
+backend.hcl
