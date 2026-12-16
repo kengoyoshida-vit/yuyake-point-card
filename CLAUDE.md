@@ -49,7 +49,7 @@ A `Visitor` either has a `line_user_id` (LINE-linked, created via LIFF login) or
 
 1. A physical NFC tag (or QR) points at a single fixed URL: `GET /liff/checkin` (`Liff::CheckinController`). This resolves "today's" published `Event` (`held_on == Date.current`, `status: :published`, most-recently-created wins if several) and redirects into the per-event flow. **This is why the app's timezone matters**: `config.time_zone = "Tokyo"` in `config/application.rb` makes `Date.current` follow JST — the physical tag's URL never needs to change between events, but only if "today" is computed in the venue's local calendar day.
 2. `GET /liff/events/:event_id/checkin/new` renders a page that requests browser geolocation (`checkin_controller.js`) and auto-submits it.
-3. `POST /liff/events/:event_id/checkin` (`Liff::CheckinsController`) validates the coordinates against `Event#within_venue_radius?` — **fail-open**: if the event has no `venue_lat`/`venue_lng` configured, the location check is skipped entirely. On failure, the visitor is directed back with an in-place retry, with staff manual grant as the documented fallback.
+3. `Liff::CheckinsController` (both `new` and `create`) only accepts events in `Event.open_for_checkin` (published and held today), so past/future/draft/closed events can't be stamped by URL. `POST /liff/events/:event_id/checkin` then validates the coordinates against `Event#within_venue_radius?` — **fail-open**: if the event has no `venue_lat`/`venue_lng` configured, the location check is skipped entirely. On failure, the visitor is directed back with an in-place retry, with staff manual grant as the documented fallback.
 
 ### Stamps
 

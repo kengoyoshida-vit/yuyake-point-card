@@ -4,7 +4,7 @@ module Liff
   # physical tag URL never needs to change between events.
   class CheckinController < Liff::BaseController
     def show
-      event = Event.published.where(held_on: Date.current).order(created_at: :desc).first
+      event = Event.open_for_checkin.order(created_at: :desc).first
 
       if event
         redirect_to new_liff_event_checkin_path(event)
