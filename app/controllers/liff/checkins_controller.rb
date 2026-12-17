@@ -1,11 +1,12 @@
 module Liff
   class CheckinsController < Liff::BaseController
+    before_action :set_open_event
+
     def new
-      @event = Event.find(params[:event_id])
     end
 
     def create
-      event = Event.find(params[:event_id])
+      event = @event
 
       unless event.within_venue_radius?(params[:lat], params[:lng])
         redirect_to new_liff_event_checkin_path(event), alert: "会場付近でチェックインしてください"
@@ -28,6 +29,13 @@ module Liff
       end
     rescue ActiveRecord::RecordNotUnique
       redirect_to liff_mypage_path, alert: "本日はすでにチェックイン済みです"
+    end
+
+    private
+
+    def set_open_event
+      @event = Event.open_for_checkin.find_by(id: params[:event_id])
+      redirect_to liff_mypage_path, alert: "このイベントは現在チェックインできません" unless @event
     end
   end
 end

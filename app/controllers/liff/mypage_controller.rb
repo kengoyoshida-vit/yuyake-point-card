@@ -21,7 +21,7 @@ module Liff
     private
 
     def fetch_sunset_info
-      event = Event.published.where(held_on: Date.current).order(created_at: :desc).first
+      event = Event.open_for_checkin.order(created_at: :desc).first
       lat = event&.venue_lat.presence || DEFAULT_LAT
       lng = event&.venue_lng.presence || DEFAULT_LNG
 

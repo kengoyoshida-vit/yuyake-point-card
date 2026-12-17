@@ -6,6 +6,9 @@ class Event < ApplicationRecord
 
   enum :status, { draft: 0, published: 1, closed: 2 }
 
+  # Events that accept check-ins right now: published and held today (JST).
+  scope :open_for_checkin, -> { published.where(held_on: Date.current) }
+
   validates :title, presence: true
   validates :held_on, presence: true
   validates :allowed_radius_meters, presence: true, numericality: { greater_than: 0 }
