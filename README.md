@@ -19,7 +19,7 @@ LINE LIFF上で動作する、イベント来場者向けデジタルスタン�
 
 ### 必要なもの
 
-- Ruby 3.4.10（`.ruby-version`参照）
+- Ruby 3.4.13（`.ruby-version`参照）
 - PostgreSQL
 - Node.js不要（importmap + Tailwind CLIを使用）
 
